@@ -76,9 +76,10 @@ def style_doc(doc, rtl=False):
     normal.font.color.rgb = RGBColor(38, 54, 77)
     normal._element.rPr.rFonts.set(qn("w:eastAsia"), "Arial")
 
-def add_contact_page(doc, lang):
+def add_contact_page(doc, lang, new_page=True):
     info = EDITIONS[lang]
-    doc.add_page_break()
+    if new_page:
+        doc.add_page_break()
     rtl = lang == "ar"
 
     p = doc.add_paragraph()
@@ -146,6 +147,6 @@ for lang, info in EDITIONS.items():
 
     contact_doc = Document()
     style_doc(contact_doc, rtl=(lang == "ar"))
-    add_contact_page(contact_doc, lang)
+    add_contact_page(contact_doc, lang, new_page=False)
     contact_doc.save(TMP / f"contact-{lang}.docx")
     print(f"Prepared Word edition and contact page: {lang}")
