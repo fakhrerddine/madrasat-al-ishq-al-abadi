@@ -25,14 +25,55 @@ jobs:
       - name: Install PDF and Word renderers
         run: |
           sudo apt-get update
-          sudo apt-get install -y poppler-utils webp libreoffice-writer
+          sudo apt-get install -y poppler-utils webp libreoffice-writer python3-docx python3-pypdf
+
+      - name: Prepare localized Word editions and author contact pages
+        run: |
+          set -euo pipefail
+          python3 site/scripts/add_author_contact_pages.py
+          mkdir -p /tmp/contact-pdf
+          for lang in ar es fr en; do
+            libreoffice --headless --convert-to pdf --outdir /tmp/contact-pdf "/tmp/book-contact-pages/contact-$lang.docx"
+            test -s "/tmp/contact-pdf/contact-$lang.pdf"
+          done
+      - name: Build PDFs with author contact pages
+        run: |
+          set -euo pipefail
+          mkdir -p site/assets
+          libreoffice --headless --convert-to pdf --outdir /tmp "/tmp/unused.docx" 2>/dev/null || true
+          libreoffice --headless --convert-to pdf --outdir /tmp "/tmp/book-contact-pages/contact-en.docx" >/dev/null
+          libreoffice --headless --convert-to pdf --outdir /tmp/english-pdf "site/assets/downloads/book-en.docx"
+          test -s /tmp/english-pdf/book-en.pdf
+          python3 - <<'PY'
+          from pathlib import Path
+          from pypdf import PdfReader, PdfWriter
+          pairs = {
+              "ar": (Path("site/book.pdf"), Path("/tmp/contact-pdf/contact-ar.pdf")),
+              "es": (Path("site/مدرسة العشق الأبدي الروحي - espagnole_compressed -  (2)_compressed_compressed.pdf"), Path("/tmp/contact-pdf/contact-es.pdf")),
+              "fr": (Path("site/مدرسة العشق الأبدي الروحي - compressed francais (3)_compressed_compressed_compressed.pdf"), Path("/tmp/contact-pdf/contact-fr.pdf")),
+              "en": (Path("/tmp/english-pdf/book-en.pdf"), Path("/tmp/contact-pdf/contact-en.pdf")),
+          }
+          outputs = {"ar":"site/assets/book.pdf","es":"site/assets/book-es.pdf","fr":"site/assets/book-fr.pdf","en":"site/assets/book-en.pdf"}
+          for lang, (source, contact) in pairs.items():
+              if not source.is_file() or not contact.is_file():
+                  raise SystemExit(f"Missing PDF input for {lang}: {source} / {contact}")
+              writer = PdfWriter()
+              for page in PdfReader(str(source)).pages:
+                  writer.add_page(page)
+              for page in PdfReader(str(contact)).pages:
+                  writer.add_page(page)
+              with open(outputs[lang], "wb") as target:
+                  writer.write(target)
+              print(f"Created {outputs[lang]} with author contact page")
+          PY
+
       - name: Prepare English PDF from the available Word edition
         run: |
           set -euo pipefail
           mkdir -p /tmp/english-pdf
-          libreoffice --headless --convert-to pdf --outdir /tmp/english-pdf "site/مدرسة العشق الأبدي الروحي - compressed anglais- Copie_compressed.docx"
+          libreoffice --headless --convert-to pdf --outdir /tmp/english-pdf "site/assets/downloads/book-en.docx"
           test -s "/tmp/english-pdf/مدرسة العشق الأبدي الروحي - compressed anglais- Copie_compressed.pdf"
-          cp "/tmp/english-pdf/مدرسة العشق الأبدي الروحي - compressed anglais- Copie_compressed.pdf" /tmp/book-en.pdf
+          cp "/tmp/english-pdf/book-en.pdf" /tmp/book-en.pdf
       - name: Render all four PDF editions
         timeout-minutes: 80
         run: |
@@ -81,10 +122,10 @@ jobs:
           }
 
           mkdir -p site/assets/pages
-          render_book "site/book.pdf" "site/assets/book.pdf" "site/assets/pages"
-          render_book "site/مدرسة العشق الأبدي الروحي - espagnole_compressed -  (2)_compressed_compressed.pdf" "site/assets/book-es.pdf" "site/assets/pages/es"
-          render_book "site/مدرسة العشق الأبدي الروحي - compressed francais (3)_compressed_compressed_compressed.pdf" "site/assets/book-fr.pdf" "site/assets/pages/fr"
-          render_book "/tmp/book-en.pdf" "site/assets/book-en.pdf" "site/assets/pages/en"
+          render_book "site/assets/book.pdf" "site/assets/book.pdf" "site/assets/pages"
+          render_book "site/assets/book-es.pdf" "site/assets/book-es.pdf" "site/assets/pages/es"
+          render_book "site/assets/book-fr.pdf" "site/assets/book-fr.pdf" "site/assets/pages/fr"
+          render_book "site/assets/book-en.pdf" "site/assets/book-en.pdf" "site/assets/pages/en"
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
