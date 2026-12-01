@@ -16,18 +16,25 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - name: Checkout website and book editions
         uses: actions/checkout@v4
         with:
           path: site
-      - name: Install PDF page renderer
+      - name: Install PDF and Word renderers
         run: |
           sudo apt-get update
-          sudo apt-get install -y poppler-utils webp
+          sudo apt-get install -y poppler-utils webp libreoffice-writer
+      - name: Prepare English PDF from the available Word edition
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/english-pdf
+          libreoffice --headless --convert-to pdf --outdir /tmp/english-pdf "site/مدرسة العشق الأبدي الروحي - compressed anglais- Copie_compressed.docx"
+          test -s /tmp/english-pdf/مدرسة العشق الأبدي الروحي - compressed anglais- Copie_compressed.pdf
+          cp "/tmp/english-pdf/مدرسة العشق الأبدي الروحي - compressed anglais- Copie_compressed.pdf" /tmp/book-en.pdf
       - name: Render all four PDF editions
-        timeout-minutes: 55
+        timeout-minutes: 80
         run: |
           set -euo pipefail
 
@@ -74,10 +81,10 @@ jobs:
           }
 
           mkdir -p site/assets/pages
-          render_book "site/book.pdf"    "site/assets/book.pdf"    "site/assets/pages"
-          render_book "site/book-es.pdf" "site/assets/book-es.pdf" "site/assets/pages/es"
-          render_book "site/book-fr.pdf" "site/assets/book-fr.pdf" "site/assets/pages/fr"
-          render_book "site/book-en.pdf" "site/assets/book-en.pdf" "site/assets/pages/en"
+          render_book "site/book.pdf" "site/assets/book.pdf" "site/assets/pages"
+          render_book "site/مدرسة العشق الأبدي الروحي - espagnole_compressed -  (2)_compressed_compressed.pdf" "site/assets/book-es.pdf" "site/assets/pages/es"
+          render_book "site/مدرسة العشق الأبدي الروحي - compressed francais (3)_compressed_compressed_compressed.pdf" "site/assets/book-fr.pdf" "site/assets/pages/fr"
+          render_book "/tmp/book-en.pdf" "site/assets/book-en.pdf" "site/assets/pages/en"
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
