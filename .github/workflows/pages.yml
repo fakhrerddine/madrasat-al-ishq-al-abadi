@@ -31,7 +31,7 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/english-pdf
           libreoffice --headless --convert-to pdf --outdir /tmp/english-pdf "site/مدرسة العشق الأبدي الروحي - compressed anglais- Copie_compressed.docx"
-          test -s /tmp/english-pdf/مدرسة العشق الأبدي الروحي - compressed anglais- Copie_compressed.pdf
+          test -s "/tmp/english-pdf/مدرسة العشق الأبدي الروحي - compressed anglais- Copie_compressed.pdf"
           cp "/tmp/english-pdf/مدرسة العشق الأبدي الروحي - compressed anglais- Copie_compressed.pdf" /tmp/book-en.pdf
       - name: Render all four PDF editions
         timeout-minutes: 80
