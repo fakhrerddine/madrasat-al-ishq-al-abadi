@@ -36,14 +36,16 @@ jobs:
             libreoffice --headless --convert-to pdf --outdir /tmp/contact-pdf "/tmp/book-contact-pages/contact-$lang.docx"
             test -s "/tmp/contact-pdf/contact-$lang.pdf"
           done
+      - name: Prepare English PDF from the available Word edition
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/english-pdf
+          libreoffice --headless --convert-to pdf --outdir /tmp/english-pdf "site/assets/downloads/book-en.docx"
+          test -s "/tmp/english-pdf/book-en.pdf"
       - name: Build PDFs with author contact pages
         run: |
           set -euo pipefail
           mkdir -p site/assets
-          libreoffice --headless --convert-to pdf --outdir /tmp "/tmp/unused.docx" 2>/dev/null || true
-          libreoffice --headless --convert-to pdf --outdir /tmp "/tmp/book-contact-pages/contact-en.docx" >/dev/null
-          libreoffice --headless --convert-to pdf --outdir /tmp/english-pdf "site/assets/downloads/book-en.docx"
-          test -s /tmp/english-pdf/book-en.pdf
           python3 - <<'PY'
           from pathlib import Path
           from pypdf import PdfReader, PdfWriter
@@ -67,13 +69,6 @@ jobs:
               print(f"Created {outputs[lang]} with author contact page")
           PY
 
-      - name: Prepare English PDF from the available Word edition
-        run: |
-          set -euo pipefail
-          mkdir -p /tmp/english-pdf
-          libreoffice --headless --convert-to pdf --outdir /tmp/english-pdf "site/assets/downloads/book-en.docx"
-          test -s "/tmp/english-pdf/مدرسة العشق الأبدي الروحي - compressed anglais- Copie_compressed.pdf"
-          cp "/tmp/english-pdf/book-en.pdf" /tmp/book-en.pdf
       - name: Render all four PDF editions
         timeout-minutes: 80
         run: |
