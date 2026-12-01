@@ -16,9 +16,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     steps:
-      - name: Checkout website and latest book PDF
+      - name: Checkout website and book editions
         uses: actions/checkout@v4
         with:
           path: site
@@ -26,36 +26,58 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y poppler-utils webp
-      - name: Publish latest PDF and render page images
-        timeout-minutes: 15
+      - name: Render all four PDF editions
+        timeout-minutes: 55
         run: |
           set -euo pipefail
-          mkdir -p site/assets/pages
-          SOURCE_PDF="site/book.pdf"
-          test -s "$SOURCE_PDF"
-          cp "$SOURCE_PDF" site/assets/book.pdf
-          echo "Latest PDF copied without modification:"
-          pdfinfo site/assets/book.pdf | grep -E '^(Pages|Page size|File size):'
-          pdftoppm -jpeg -scale-to 1800 -jpegopt quality=88,optimize=y site/assets/book.pdf site/assets/pages/page
-          for image in site/assets/pages/page-*.jpg; do
-            cwebp -quiet -q 86 -m 6 "$image" -o "${image%.jpg}.webp"
-            rm "$image"
-          done
-          python - <<'PY'
+
+          render_book() {
+            local source_pdf="$1"
+            local published_pdf="$2"
+            local output_dir="$3"
+
+            test -s "$source_pdf"
+            mkdir -p "$output_dir"
+            cp "$source_pdf" "$published_pdf"
+            rm -f "$output_dir"/page-*.jpg "$output_dir"/page-*.webp "$output_dir"/manifest.json
+
+            echo "Rendering: $source_pdf"
+            pdfinfo "$published_pdf" | grep -E '^(Pages|Page size|File size):'
+            pdftoppm -jpeg -scale-to 1800 -jpegopt quality=88,optimize=y "$published_pdf" "$output_dir/page"
+
+            for image in "$output_dir"/page-*.jpg; do
+              if [ -f "$image" ]; then
+                cwebp -quiet -q 86 -m 6 "$image" -o "${image%.jpg}.webp"
+                rm "$image"
+              fi
+            done
+
+            python - "$output_dir" <<'PY'
           import json
+          import sys
           from pathlib import Path
-          pages=sorted(Path("site/assets/pages").glob("page-*.webp"),
-                       key=lambda p:int(p.stem.split("-")[-1]))
-          if len(pages)<2:
-              raise SystemExit("PDF page rendering failed: fewer than two page images")
-          manifest=[p.name for p in pages]
-          Path("site/assets/pages/manifest.json").write_text(
-              json.dumps(manifest,ensure_ascii=False),encoding="utf-8")
-          print("Rendered and optimized WebP page images:",len(pages))
-          print("First pages:",manifest[:3])
-          print("Last page:",manifest[-1])
+
+          output = Path(sys.argv[1])
+          pages = sorted(
+              output.glob("page-*.webp"),
+              key=lambda p: int(p.stem.split("-")[-1])
+          )
+          if len(pages) < 2:
+              raise SystemExit(f"Rendering failed in {output}: fewer than two pages")
+          manifest = [p.name for p in pages]
+          (output / "manifest.json").write_text(
+              json.dumps(manifest, ensure_ascii=False), encoding="utf-8"
+          )
+          print(f"Rendered {len(pages)} pages in {output}")
           PY
-          du -sh site/assets/book.pdf site/assets/pages
+            du -sh "$published_pdf" "$output_dir"
+          }
+
+          mkdir -p site/assets/pages
+          render_book "site/book.pdf"    "site/assets/book.pdf"    "site/assets/pages"
+          render_book "site/book-es.pdf" "site/assets/book-es.pdf" "site/assets/pages/es"
+          render_book "site/book-fr.pdf" "site/assets/book-fr.pdf" "site/assets/pages/fr"
+          render_book "site/book-en.pdf" "site/assets/book-en.pdf" "site/assets/pages/en"
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
