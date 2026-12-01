@@ -116,14 +116,20 @@ footer{text-align:center;background:var(--navy);color:#e5d4ad;padding:20px;font-
  fr:{title:"L’École de l’amour éternel spirituel",subtitle:"Philosophie de l’amour, de la passion et de l’aspiration",edition:"Édition numérique spéciale · Toutes les pages du livre",download:"Télécharger le PDF",open:"Ouvrir le PDF",word:"Télécharger le Word original",prev:"◀ Précédent",next:"Suivant ▶",pageLabel:"Numéro de page",go:"Aller",zoomReset:"Réinitialiser le zoom",fullscreen:"⛶ Plein écran",intro:"Bienvenue dans l’édition numérique de « L’École de l’amour éternel spirituel ». Cet espace est conçu comme une revue littéraire : grandes pages, papier aux tons chaleureux et détails bleus et dorés. Les pages proviennent du PDF original.",section:"Début du numéro · Pages de la revue",authorHeading:"À propos de l’auteur",authorName:"Fakhreddine Hammadi",bio1:"Fakhreddine Hammadi est un écrivain qui s’intéresse à la philosophie de l’amour, de la passion et de l’aspiration, ainsi qu’à l’expression des expériences humaines par l’écriture et la réflexion. Il considère l’écriture comme un moyen de comprendre les sentiments et de les transformer en idées et en enseignements sur la fidélité, la sincérité, la patience et le respect de la liberté d’autrui.",bio2:"Dans son ouvrage « L’École de l’amour éternel spirituel », il propose au lecteur un voyage littéraire et réflexif qui mêle émotion et introspection et aborde l’amour sans possession ni attente de retour.",note:"La couverture originale du livre est présentée ici sans modification.",footer:"© Fakhreddine Hammadi · L’École de l’amour éternel spirituel",page:"Page"},
  en:{title:"The School of Eternal Spiritual Love",subtitle:"A philosophy of love, passion and longing",edition:"Special digital edition · Complete book pages",download:"Download PDF",open:"Open PDF",word:"Download original Word",prev:"◀ Previous",next:"Next ▶",pageLabel:"Page number",go:"Go",zoomReset:"Reset zoom",fullscreen:"⛶ Full screen",intro:"Welcome to the digital edition of “The School of Eternal Spiritual Love”. This reading space is designed as a literary magazine, with spacious pages, warm paper tones, and blue-and-gold details. The displayed pages are taken from the original PDF.",section:"Opening section · Magazine pages",authorHeading:"About the Author",authorName:"Fakhreddine Hammadi",bio1:"Fakhreddine Hammadi is a writer interested in the philosophy of love, passion and longing, and in expressing human experiences through writing and reflection. He sees writing as a way to understand feelings and turn them into ideas and lessons about loyalty, sincerity, patience and respect for the freedom of others.",bio2:"Through his work “The School of Eternal Spiritual Love”, he offers readers a literary and reflective journey that blends emotion with contemplation and explores love without possession or expectation of anything in return.",note:"The book’s original cover is displayed here unchanged.",footer:"© Fakhreddine Hammadi · The School of Eternal Spiritual Love",page:"Page"}
  };
- const wordFiles={ar:"مدرسة العشق الأبدي الروحي - Copie_compressed.docx",es:"مدرسة العشق الأبدي الروحي - espagnole_compressed -  (2).docx",fr:"مدرسة العشق الأبدي الروحي - compressed francais (3)_compressed.docx",en:"مدرسة العشق الأبدي الروحي - compressed anglais- Copie_compressed.docx"};
- const setLanguage=(lang)=>{const t=translations[lang]||translations.ar;const wordLink=document.getElementById("word");if(wordLink){wordLink.href="./"+encodeURIComponent(wordFiles[lang]||wordFiles.ar).replace(/%2F/g,"/");wordLink.setAttribute("download",wordFiles[lang]||wordFiles.ar);}document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};Object.entries({title:t.title,subtitle:t.subtitle,intro:t.intro,authorHeading:t.authorHeading,authorName:t.authorName,authorBio1:t.bio1,authorBio2:t.bio2,authorNote:t.note}).forEach(([id,v])=>put(id,v));put("download",t.download);put("open",t.open);put("word",t.word);put("prev",t.prev);put("next",t.next);put("goPage",t.go);put("zoomReset",t.zoomReset);put("fullscreenBtn",document.fullscreenElement?"⤢ "+(lang==="ar"?"خروج من ملء الشاشة":lang==="fr"?"Quitter le plein écran":lang==="es"?"Salir de pantalla completa":"Exit full screen"):t.fullscreen);const label=document.querySelector('label[for="pageNumber"]');if(label)label.textContent=t.pageLabel;const section=document.querySelector(".section-label");if(section)section.textContent=t.section;const foot=document.querySelector("footer");if(foot)foot.textContent=t.footer;document.querySelectorAll(".lang-switch button").forEach(b=>b.classList.toggle("active",b.dataset.lang===lang));document.querySelectorAll(".page-top span:last-child").forEach((el,i)=>el.textContent=t.page+" "+(i+1));document.querySelectorAll(".page-top span:first-child").forEach(el=>el.textContent=t.title);};
+ const wordFiles={ar:"مدرسة العشق الأبدي الروحي - Copie_compressed.docx",es:"مدرسة العشق الأبدي الروحي - espagnole_compressed - (2).docx",fr:"مدرسة العشق الأبدي الروحي - compressed francais (3)_compressed.docx",en:"مدرسة العشق الأبدي الروحي - compressed anglais- Copie_compressed.docx"};
+ const editions={
+  ar:{pdf:"./assets/book.pdf",pages:"./assets/pages/",manifest:"./assets/pages/manifest.json"},
+  es:{pdf:"./assets/book-es.pdf",pages:"./assets/pages/es/",manifest:"./assets/pages/es/manifest.json"},
+  fr:{pdf:"./assets/book-fr.pdf",pages:"./assets/pages/fr/",manifest:"./assets/pages/fr/manifest.json"},
+  en:{pdf:"./assets/book-en.pdf",pages:"./assets/pages/en/",manifest:"./assets/pages/en/manifest.json"}
+ };
+ const setLanguage=(lang)=>{lang=editions[lang]?lang:"ar";const t=translations[lang];const edition=editions[lang];const wordLink=document.getElementById("word");if(wordLink){wordLink.href="./"+encodeURIComponent(wordFiles[lang]).replace(/%2F/g,"/");wordLink.setAttribute("download",wordFiles[lang]);}const downloadLink=document.getElementById("download"),openLink=document.getElementById("open");if(downloadLink){downloadLink.href=edition.pdf;downloadLink.setAttribute("download",edition.pdf.split("/").pop());}if(openLink)openLink.href=edition.pdf;document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};Object.entries({title:t.title,subtitle:t.subtitle,intro:t.intro,authorHeading:t.authorHeading,authorName:t.authorName,authorBio1:t.bio1,authorBio2:t.bio2,authorNote:t.note}).forEach(([id,v])=>put(id,v));put("download",t.download);put("open",t.open);put("word",t.word);put("prev",t.prev);put("next",t.next);put("goPage",t.go);put("zoomReset",t.zoomReset);put("fullscreenBtn",document.fullscreenElement?"⤢ "+(lang==="ar"?"خروج من ملء الشاشة":lang==="fr"?"Quitter le plein écran":lang==="es"?"Salir de pantalla completa":"Exit full screen"):t.fullscreen);const label=document.querySelector('label[for="pageNumber"]');if(label)label.textContent=t.pageLabel;const section=document.querySelector(".section-label");if(section)section.textContent=t.section;const foot=document.querySelector("footer");if(foot)foot.textContent=t.footer;document.querySelectorAll(".lang-switch button").forEach(b=>b.classList.toggle("active",b.dataset.lang===lang));document.querySelectorAll(".page-top span:last-child").forEach((el,i)=>el.textContent=t.page+" "+(i+1));document.querySelectorAll(".page-top span:first-child").forEach(el=>el.textContent=t.title);loadEdition(lang);};
  document.querySelectorAll(".lang-switch button").forEach(b=>b.addEventListener("click",()=>setLanguage(b.dataset.lang)));
  const pagesHost=document.getElementById("pages"),status=document.getElementById("pageStatus");
- let files=[],current=1,zoom=1,dragStart=null,dragMoved=false,coverFlipTimer=null;
+ let files=[],current=1,zoom=1,dragStart=null,dragMoved=false,coverFlipTimer=null,currentPagesBase="./assets/pages/",loadRequest=0;
  const pageNumber=document.getElementById("pageNumber");
  const updateStatus=()=>{const last=Math.min(current+1,files.length);status.textContent=current===1?"1 / "+files.length:current+"–"+Math.min(current+1,files.length)+" / "+files.length;pageNumber.max=files.length;pageNumber.value=current;document.getElementById("prev").disabled=current<=1;document.getElementById("next").disabled=(current===1?2:current+2)>files.length;};
- const animateCover=(mode)=>{if(coverFlipTimer)clearTimeout(coverFlipTimer);pagesHost.querySelectorAll(".cover-flip-overlay").forEach(x=>x.remove());const img=document.createElement("img");img.src="./assets/pages/"+files[0];img.alt="الغلاف الأصلي";const layer=document.createElement("div");layer.className="cover-flip-overlay "+mode;layer.appendChild(img);pagesHost.appendChild(layer);coverFlipTimer=setTimeout(()=>{layer.remove();coverFlipTimer=null;},760);};
+ const animateCover=(mode)=>{if(coverFlipTimer)clearTimeout(coverFlipTimer);pagesHost.querySelectorAll(".cover-flip-overlay").forEach(x=>x.remove());const img=document.createElement("img");img.src=currentPagesBase+files[0];img.alt="الغلاف الأصلي";const layer=document.createElement("div");layer.className="cover-flip-overlay "+mode;layer.appendChild(img);pagesHost.appendChild(layer);coverFlipTimer=setTimeout(()=>{layer.remove();coverFlipTimer=null;},760);};
  const go=(n)=>{const previous=current;let target=Math.max(1,Math.min(files.length,Number(n)||1));current=target===1?1:(target%2===0?target:target-1);if(previous===1&&current>1){pagesHost.classList.remove("cover-closed");document.querySelectorAll(".mag-page").forEach((p,i)=>{p.classList.toggle("active",i===current-1||i===current);});animateCover("opening");}else if(previous===2&&current===1){pagesHost.classList.add("cover-closed");document.querySelectorAll(".mag-page").forEach((p,i)=>p.classList.toggle("active",i===0));animateCover("closing");}else{pagesHost.classList.toggle("cover-closed",current===1);document.querySelectorAll(".mag-page").forEach((p,i)=>p.classList.toggle("active",(current===1&&i===0)||(current>1&&(i===current-1||i===current))));}updateStatus();if(!document.fullscreenElement)window.scrollTo({top:document.querySelector(".toolbar").offsetTop+document.querySelector(".toolbar").offsetHeight,behavior:"smooth"});};
  document.getElementById("prev").onclick=()=>go(current-2);
  document.getElementById("next").onclick=()=>go(current===1?2:current+2);
@@ -141,38 +147,45 @@ footer{text-align:center;background:var(--navy);color:#e5d4ad;padding:20px;font-
  pagesHost.addEventListener("pointercancel",()=>{dragStart=null;});
  pagesHost.addEventListener("click",e=>{if(dragMoved){dragMoved=false;return;}if(e.target.closest("button,input,a"))return;if(current===1){if(files.length>1)go(2);return;}const rect=pagesHost.getBoundingClientRect(),x=e.clientX-rect.left;if(x<rect.width/2){if(current+2<=files.length)go(current+2);}else if(current>1)go(current===2?1:current-2);});
 
- try{
-  const r=await fetch("./assets/pages/manifest.json");
-  if(!r.ok)throw new Error("تعذر تحميل قائمة الصفحات");
-  files=await r.json();
-  if(!Array.isArray(files)||!files.length)throw new Error("لا توجد صفحات");
-  const fragment=document.createDocumentFragment();
-  files.forEach((file,i)=>{
-   const n=i+1,article=document.createElement("article");article.className="mag-page";article.id="page-"+n;
-   const top=document.createElement("div");top.className="page-top";
-   const left=document.createElement("span");left.textContent="مدرسة العشق الأبدي الروحي";
-   const right=document.createElement("span");right.textContent="صفحة "+n;
-   top.append(left,right);
-   const img=document.createElement("img");img.src="./assets/pages/"+file;img.alt="صفحة "+n+" من الكتاب";img.loading=i<2?"eager":"lazy";img.decoding="async";
-   let pageVisual=img;
-   if(n===1){const stage=document.createElement("div");stage.className="first-cover-stage";const book=document.createElement("div");book.className="first-cover-book";book.appendChild(img);stage.appendChild(book);pageVisual=stage;}
-   const bottom=document.createElement("div");bottom.className="page-bottom";bottom.textContent="FAKHREDDINE HAMMADI";
-   article.append(top,pageVisual,bottom);fragment.appendChild(article);
-  });
-  pagesHost.replaceChildren(fragment);
-  const cover=document.getElementById("authorCover");cover.src="./assets/pages/"+files[0];cover.onerror=()=>cover.style.display="none";
-  pagesHost.classList.add("cover-closed");
-  if(pagesHost.firstElementChild)pagesHost.firstElementChild.classList.add("active");
-  cover.src="./assets/pages/"+files[0];
-  cover.alt="الغلاف الأصلي للكتاب";
-  cover.onerror=()=>{cover.style.display="block";cover.src="./assets/pages/page-1.webp";};
-  updateStatus();
-  setLanguage("ar");
- }catch(error){
-  status.textContent="تعذر تحميل الصفحات";
-  pagesHost.innerHTML='<div style="padding:35px;text-align:center;color:#8b2635;background:#fff8e9;border:1px solid #c5a45a;border-radius:10px"><h2>تعذر عرض صفحات المجلة</h2><p>يمكنك فتح نسخة PDF الأصلية من الزر الموجود أعلى الصفحة.</p><p style="font-size:12px">يرجى تحديث الصفحة بعد اكتمال النشر.</p></div>';
-  console.error(error);
+ async function loadEdition(lang){
+  const requestId=++loadRequest,edition=editions[lang]||editions.ar,t=translations[lang]||translations.ar;
+  status.textContent=lang==="ar"?"جارٍ تحميل الصفحات…":lang==="es"?"Cargando páginas…":lang==="fr"?"Chargement des pages…":"Loading pages…";
+  try{
+   const response=await fetch(edition.manifest,{cache:"no-store"});
+   if(!response.ok)throw new Error("Could not load page manifest: "+response.status);
+   const nextFiles=await response.json();
+   if(requestId!==loadRequest)return;
+   if(!Array.isArray(nextFiles)||!nextFiles.length)throw new Error("The page manifest is empty");
+   files=nextFiles;current=1;currentPagesBase=edition.pages;
+   pagesHost.querySelectorAll(".cover-flip-overlay").forEach(x=>x.remove());
+   const fragment=document.createDocumentFragment();
+   files.forEach((file,i)=>{
+    const n=i+1,article=document.createElement("article");article.className="mag-page";article.id="page-"+n;
+    const top=document.createElement("div");top.className="page-top";
+    const left=document.createElement("span");left.textContent=t.title;
+    const right=document.createElement("span");right.textContent=t.page+" "+n;
+    top.append(left,right);
+    const img=document.createElement("img");img.src=currentPagesBase+file;img.alt=t.page+" "+n+" — "+t.title;img.loading=i<2?"eager":"lazy";img.decoding="async";
+    let pageVisual=img;
+    if(n===1){const stage=document.createElement("div");stage.className="first-cover-stage";const book=document.createElement("div");book.className="first-cover-book";book.appendChild(img);stage.appendChild(book);pageVisual=stage;}
+    const bottom=document.createElement("div");bottom.className="page-bottom";bottom.textContent="FAKHREDDINE HAMMADI";
+    article.append(top,pageVisual,bottom);fragment.appendChild(article);
+   });
+   pagesHost.replaceChildren(fragment);
+   pagesHost.classList.add("cover-closed");
+   if(pagesHost.firstElementChild)pagesHost.firstElementChild.classList.add("active");
+   const cover=document.getElementById("authorCover");
+   cover.src=currentPagesBase+files[0];cover.alt=t.title+" — "+t.page+" 1";
+   cover.onerror=()=>{cover.style.display="none";};
+   updateStatus();applyZoom();
+  }catch(error){
+   if(requestId!==loadRequest)return;
+   status.textContent=lang==="ar"?"تعذر تحميل الصفحات":lang==="es"?"No se pudieron cargar las páginas":lang==="fr"?"Impossible de charger les pages":"Could not load pages";
+   pagesHost.innerHTML='<div style="padding:35px;text-align:center;color:#8b2635;background:#fff8e9;border:1px solid #c5a45a;border-radius:10px"><h2>تعذر عرض صفحات المجلة</h2><p>يمكنك فتح نسخة PDF من الزر الموجود أعلى الصفحة.</p><p style="font-size:12px">يرجى تحديث الصفحة بعد اكتمال النشر.</p></div>';
+   console.error(error);
+  }
  }
+ setLanguage("ar");
 })(); 
 </script>
 </body>
