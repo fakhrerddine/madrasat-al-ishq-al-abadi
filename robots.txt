@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fakhrerddine.github.io/madrasat-al-ishq-al-abadi/sitemap.xml
