@@ -25,7 +25,7 @@ jobs:
       - name: Install PDF and Word renderers
         run: |
           sudo apt-get update
-          sudo apt-get install -y poppler-utils webp libreoffice-writer python3-docx python3-pypdf
+          sudo apt-get install -y poppler-utils webp libreoffice-writer python3-docx python3-pypdf fonts-noto-core
 
       - name: Prepare localized Word editions and author contact pages
         run: |
