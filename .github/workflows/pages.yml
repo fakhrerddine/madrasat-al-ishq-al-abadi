@@ -81,7 +81,9 @@ jobs:
 
             test -s "$source_pdf"
             mkdir -p "$output_dir"
-            cp "$source_pdf" "$published_pdf"
+            if [ "$source_pdf" != "$published_pdf" ]; then
+              cp "$source_pdf" "$published_pdf"
+            fi
             rm -f "$output_dir"/page-*.jpg "$output_dir"/page-*.webp "$output_dir"/manifest.json
 
             echo "Rendering: $source_pdf"
